@@ -6,6 +6,7 @@
     <test name="ShopPortal E2E Tests">
         <classes>
             <class name="com.autoheal.tests.AutoHealEngineUnitTests"/>
+            <class name="com.autoheal.tests.NegativeEdgeCaseTests"/>
             <class name="com.autoheal.tests.ApiIntegrationTests"/>
             <class name="com.autoheal.suites.LoginTests"/>
             <class name="com.autoheal.suites.RegistrationTests"/>
