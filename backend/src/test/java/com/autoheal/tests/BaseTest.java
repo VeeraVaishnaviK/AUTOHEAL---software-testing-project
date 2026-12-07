@@ -1,6 +1,7 @@
 package com.autoheal.tests;
 
 import com.autoheal.config.AutoHealProperties;
+import com.autoheal.engine.SmartDriver;
 import com.autoheal.runner.DriverFactory;
 import com.autoheal.runner.SampleAppServer;
 import org.openqa.selenium.OutputType;
@@ -25,7 +26,9 @@ public abstract class BaseTest {
     private static final SampleAppServer SERVER = new SampleAppServer();
 
     protected WebDriver driver;
+    protected SmartDriver smartDriver;
     protected String baseUrl;
+    protected boolean healingEnabled;
 
     @BeforeSuite(alwaysRun = true)
     public void startSampleAppServer() throws IOException {
@@ -55,8 +58,10 @@ public abstract class BaseTest {
             this.baseUrl = SERVER.getBaseUrl(appVersion);
         }
 
+        this.healingEnabled = Boolean.parseBoolean(System.getProperty("healing.enabled", "false"));
         this.driver = DriverFactory.createDriver(browser, headless);
-        log.info("Started WebDriver ({}, headless={}) targeting {}", browser, headless, baseUrl);
+        this.smartDriver = new SmartDriver(driver, healingEnabled);
+        log.info("Started WebDriver ({}, headless={}, healing={}) targeting {}", browser, headless, healingEnabled, baseUrl);
     }
 
     @AfterMethod(alwaysRun = true)

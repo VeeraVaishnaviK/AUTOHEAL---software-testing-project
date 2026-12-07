@@ -9,12 +9,12 @@ public class RegistrationTests extends BaseTest {
     @Test(groups = {"regression", "registration"})
     public void registrationTest() {
         driver.get(baseUrl + "/register.html");
-        driver.findElement(By.id("regUsername")).sendKeys("newuser");
-        driver.findElement(By.id("regEmail")).sendKeys("newuser@example.com");
-        driver.findElement(By.id("regPassword")).sendKeys("secret123");
-        driver.findElement(By.id("registerBtn")).click();
+        smartDriver.type("register.username", By.id("regUsername"), "newuser");
+        smartDriver.type("register.email", By.id("regEmail"), "newuser@example.com");
+        smartDriver.type("register.password", By.id("regPassword"), "secret123");
+        smartDriver.click("register.submit", By.id("registerBtn"));
 
-        String success = driver.findElement(By.id("regSuccess")).getText();
+        String success = smartDriver.getText("register.successBanner", By.id("regSuccess"));
         Assert.assertTrue(success.contains("Registration successful for newuser"),
                 "Expected registration confirmation, got: " + success);
     }

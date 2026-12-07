@@ -13,14 +13,14 @@ public class LoginTests extends BaseTest {
     @Test(groups = {"smoke", "login"})
     public void validLoginTest() {
         driver.get(baseUrl + "/index.html");
-        driver.findElement(By.id("username")).sendKeys("testuser");
-        driver.findElement(By.id("password")).sendKeys("password123");
-        driver.findElement(By.id("loginBtn")).click();
+        smartDriver.type("login.username", By.id("username"), "testuser");
+        smartDriver.type("login.password", By.id("password"), "password123");
+        smartDriver.click("login.submit", By.id("loginBtn"));
 
         new WebDriverWait(driver, Duration.ofSeconds(5))
                 .until(ExpectedConditions.urlContains("dashboard.html"));
 
-        String welcome = driver.findElement(By.id("welcomeBanner")).getText();
+        String welcome = smartDriver.getText("dashboard.welcomeBanner", By.id("welcomeBanner"));
         Assert.assertTrue(welcome.contains("Welcome, testuser"),
                 "Expected welcome banner to greet testuser, got: " + welcome);
     }
@@ -28,11 +28,11 @@ public class LoginTests extends BaseTest {
     @Test(groups = {"regression", "login"})
     public void invalidLoginTest() {
         driver.get(baseUrl + "/index.html");
-        driver.findElement(By.id("username")).sendKeys("testuser");
-        driver.findElement(By.id("password")).sendKeys("wrongpass");
-        driver.findElement(By.id("loginBtn")).click();
+        smartDriver.type("login.username", By.id("username"), "testuser");
+        smartDriver.type("login.password", By.id("password"), "wrongpass");
+        smartDriver.click("login.submit", By.id("loginBtn"));
 
-        String error = driver.findElement(By.id("loginError")).getText();
+        String error = smartDriver.getText("login.errorBanner", By.id("loginError"));
         Assert.assertTrue(error.contains("Invalid username or password"),
                 "Expected invalid credentials error, got: " + error);
     }
