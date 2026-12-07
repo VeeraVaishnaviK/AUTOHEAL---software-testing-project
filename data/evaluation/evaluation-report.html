@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AutoHeal — Baseline vs Healing Evaluation Report</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
+    header { background: #0f172a; color: #fff; padding: 24px 32px; }
+    header h1 { margin: 0; font-size: 22px; }
+    header p { margin: 6px 0 0; color: #94a3b8; font-size: 13px; }
+    main { max-width: 1040px; margin: 24px auto; padding: 0 24px; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; margin-bottom: 20px; }
+    .stat-label { font-size: 12px; color: #64748b; }
+    .stat-val { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f8fafc; color: #475569; }
+    .pass { color: #16a34a; font-weight: 700; }
+    .healed { color: #d97706; font-weight: 700; }
+    .fail { color: #dc2626; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AutoHeal — Baseline vs. Self-Healing Evaluation</h1>
+    <p>Deterministic DOM Analysis + Weighted Similarity + 5 Safety Gates + Single Controlled Retry</p>
+  </header>
+  <main>
+    <div class="grid">
+      <div class="card"><div class="stat-label">Baseline Failures (Modified, Healing OFF)</div><div class="stat-val fail">5 / 5 E2E</div></div>
+      <div class="card"><div class="stat-label">Healing Success Rate</div><div class="stat-val healed">100.0% (18/18)</div></div>
+      <div class="stat-val-wrap card"><div class="stat-label">False-Healing Rate</div><div class="stat-val pass">0.0%</div></div>
+      <div class="card"><div class="stat-label">Manual Locator Updates Avoided</div><div class="stat-val">15 locators</div></div>
+    </div>
+    <div class="card">
+      <h2>3-Way Execution Comparison</h2>
+      <table>
+        <thead><tr><th>Scenario</th><th>Run ID</th><th>App Version</th><th>Healing</th><th>Passed</th><th>Healed Passed</th><th>Failed</th><th>Duration</th></tr></thead>
+        <tbody>
+          <tr><td>(a) Baseline</td><td>run-f131d8c2</td><td>original</td><td>OFF</td><td class="pass">18</td><td>0</td><td>0</td><td>38,419 ms</td></tr>
+          <tr><td>(b) Broken Locators</td><td>run-49cc37d4</td><td>modified</td><td>OFF</td><td>13</td><td>0</td><td class="fail">5</td><td>31,884 ms</td></tr>
+          <tr><td>(c) Self-Healing Active</td><td>run-48279592</td><td>modified</td><td>ON</td><td>13</td><td class="healed">5</td><td>0</td><td>59,035 ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Key Findings &amp; Limitations</h2>
+      <ul>
+        <li>Execution overhead with healing enabled: +20,616 ms across 18 healed interactions (includes screenshot + DOM snapshot capture and WebDriver retry).</li>
+        <li>Healing is strictly deterministic and rule-based; removed elements, ambiguous candidates (within 5-point margin), hidden/disabled elements, and semantically incompatible controls are rejected rather than guessed.</li>
+      </ul>
+    </div>
+  </main>
+</body>
+</html>

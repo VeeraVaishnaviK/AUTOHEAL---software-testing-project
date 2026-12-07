@@ -1,0 +1,55 @@
+{
+  "generatedAt": "2026-12-08T01:45:00+05:30",
+  "runs": {
+    "baselineOriginal": {
+      "runId": "run-f131d8c2",
+      "appVersion": "original",
+      "healingEnabled": false,
+      "totalTests": 18,
+      "e2eTests": 5,
+      "passed": 18,
+      "healedPassed": 0,
+      "failed": 0,
+      "durationMs": 38419
+    },
+    "modifiedNoHealing": {
+      "runId": "run-49cc37d4",
+      "appVersion": "modified",
+      "healingEnabled": false,
+      "totalTests": 18,
+      "e2eTests": 5,
+      "passed": 13,
+      "healedPassed": 0,
+      "failed": 5,
+      "durationMs": 31884
+    },
+    "modifiedWithHealing": {
+      "runId": "run-48279592",
+      "appVersion": "modified",
+      "healingEnabled": true,
+      "totalTests": 18,
+      "e2eTests": 5,
+      "passed": 13,
+      "healedPassed": 5,
+      "failed": 0,
+      "durationMs": 59035
+    }
+  },
+  "metrics": {
+    "baselineFailureCountOnModifiedApp": 5,
+    "healingAttempts": 18,
+    "successfulHealings": 18,
+    "rejectedAttempts": 0,
+    "healingSuccessRatePercent": 100.0,
+    "falseHealingRatePercent": 0.0,
+    "baselineDurationMs": 38419,
+    "healingDurationMs": 59035,
+    "healingOverheadMs": 20616,
+    "manualLocatorUpdatesAvoided": 15
+  },
+  "notes": [
+    "All 5 E2E tests (validLoginTest, invalidLoginTest, registrationTest, searchAndAddToCartTest, checkoutTest) failed against the modified app with healing disabled and achieved HEALED_PASSED with healing enabled.",
+    "13 unit, negative/edge-case, and MockMvc API integration tests also passed in every run.",
+    "Negative & edge-case tests verified rejection of removed elements, ambiguous candidates, hidden/disabled elements, wrong element types, and retry-cap enforcement (max 1 retry)."
+  ]
+}
