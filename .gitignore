@@ -1,0 +1,36 @@
+# Target & IDE
+target/
+backend/target/
+*.class
+*.jar
+*.war
+*.ear
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Runtime generated data (keep directory structure via .gitkeep if desired)
+data/test-history/*.json
+data/healing-history/*.json
+data/reports/*.html
+data/reports/*.json
+data/screenshots/*.png
+data/dom-snapshots/*.html
+data/evaluation/*.json
+data/evaluation/*.html
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log

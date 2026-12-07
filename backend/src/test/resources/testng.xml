@@ -1,0 +1,11 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="AutoHeal Full Suite" verbose="1">
+    <test name="ShopPortal E2E Tests">
+        <classes>
+            <class name="com.autoheal.tests.LoginTests"/>
+            <class name="com.autoheal.tests.RegistrationTests"/>
+            <class name="com.autoheal.tests.SearchTests"/>
+            <class name="com.autoheal.tests.CheckoutTests"/>
+        </classes>
+    </test>
+</suite>

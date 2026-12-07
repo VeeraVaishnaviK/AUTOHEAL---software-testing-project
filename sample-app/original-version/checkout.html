@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ShopPortal - Checkout (Original)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <span class="brand">ShopPortal</span>
+    <div>
+      <a id="navLogin" href="index.html">Login</a>
+      <a id="navRegister" href="register.html">Register</a>
+      <a id="navSearch" href="search.html">Search</a>
+      <a id="navCheckout" href="checkout.html">Checkout</a>
+    </div>
+  </nav>
+  <main class="container">
+    <div class="card">
+      <h1>Checkout</h1>
+      <p id="cartSummary" class="muted"></p>
+      <form id="checkoutForm">
+        <div class="form-group">
+          <label for="fullName">Full Name</label>
+          <input id="fullName" name="fullName" type="text" placeholder="Enter your full name" aria-label="Full Name" required />
+        </div>
+        <div class="form-group">
+          <label for="shippingAddress">Shipping Address</label>
+          <input id="shippingAddress" name="shippingAddress" type="text" placeholder="Enter shipping address" aria-label="Shipping Address" required />
+        </div>
+        <div class="form-group">
+          <label for="paymentMethod">Payment Method</label>
+          <select id="paymentMethod" name="paymentMethod" aria-label="Payment Method">
+            <option value="CARD">Credit Card</option>
+            <option value="UPI">UPI</option>
+            <option value="COD">Cash on Delivery</option>
+          </select>
+        </div>
+        <button id="placeOrderBtn" name="placeOrderBtn" type="submit" aria-label="Place Order">Place Order</button>
+      </form>
+      <div id="orderConfirmation" class="alert" role="status"></div>
+    </div>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    const cart = getCart();
+    const total = cart.reduce((s, i) => s + i.price, 0);
+    document.getElementById("cartSummary").textContent = cart.length
+      ? `Items in cart: ${cart.length} (Total: $${total})`
+      : "Express Checkout (1 default item: $59)";
+    document.getElementById("checkoutForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const name = document.getElementById("fullName").value.trim();
+      localStorage.removeItem("autoheal_sample_cart");
+      const box = document.getElementById("orderConfirmation");
+      box.textContent = "Order confirmed for " + name + "!";
+      box.className = "alert success";
+    });
+  </script>
+</body>
+</html>

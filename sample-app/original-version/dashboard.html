@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ShopPortal - Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <span class="brand">ShopPortal</span>
+    <div>
+      <a id="navSearch" href="search.html">Search</a>
+      <a id="navCheckout" href="checkout.html">Checkout</a>
+      <button id="logoutBtn" type="button" style="margin-left:16px;">Logout</button>
+    </div>
+  </nav>
+  <main class="container">
+    <div class="card">
+      <h1 id="welcomeBanner">Welcome</h1>
+      <p class="muted" id="accountStatus">You are logged in to ShopPortal.</p>
+    </div>
+  </main>
+  <script>
+    const user = localStorage.getItem("autoheal_current_user") || "Guest";
+    document.getElementById("welcomeBanner").textContent = "Welcome, " + user;
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("autoheal_current_user");
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>

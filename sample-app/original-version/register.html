@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ShopPortal - Register (Original)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <span class="brand">ShopPortal</span>
+    <div>
+      <a id="navLogin" href="index.html">Login</a>
+      <a id="navRegister" href="register.html">Register</a>
+      <a id="navSearch" href="search.html">Search</a>
+      <a id="navCheckout" href="checkout.html">Checkout</a>
+    </div>
+  </nav>
+  <main class="container">
+    <div class="card">
+      <h1>Create Account</h1>
+      <form id="registerForm">
+        <div class="form-group">
+          <label for="regUsername">Username</label>
+          <input id="regUsername" name="regUsername" type="text" placeholder="Choose a username" aria-label="Registration Username" required />
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Email</label>
+          <input id="regEmail" name="regEmail" type="email" placeholder="Enter your email" aria-label="Email Address" required />
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Password</label>
+          <input id="regPassword" name="regPassword" type="password" placeholder="Create a password" aria-label="Registration Password" required />
+        </div>
+        <button id="registerBtn" name="registerBtn" type="submit" aria-label="Register">Register</button>
+      </form>
+      <div id="regSuccess" class="alert" role="status"></div>
+    </div>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    document.getElementById("registerForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const username = document.getElementById("regUsername").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const password = document.getElementById("regPassword").value;
+      saveUser({ username, email, password });
+      const msg = document.getElementById("regSuccess");
+      msg.textContent = "Registration successful for " + username + "!";
+      msg.className = "alert success";
+    });
+  </script>
+</body>
+</html>

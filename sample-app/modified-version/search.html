@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ShopPortal - Search (Modified)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <span class="brand">ShopPortal</span>
+    <div>
+      <a id="navLogin" href="index.html">Login</a>
+      <a id="navRegister" href="register.html">Register</a>
+      <a id="navSearch" href="search.html">Search</a>
+      <a id="navCheckout" href="checkout.html">Checkout</a>
+    </div>
+  </nav>
+  <main class="container wide">
+    <div class="card">
+      <h1>Product Catalog</h1>
+      <div style="display:flex; gap:12px; align-items:flex-end;">
+        <div style="flex:2;">
+          <label for="query_box">Search Products</label>
+          <input id="query_box" name="query_box" type="text" placeholder="Search by product name..." aria-label="Search Products" />
+        </div>
+        <div style="flex:1;">
+          <label for="product_category">Category</label>
+          <select id="product_category" name="product_category" aria-label="Category Filter">
+            <option value="ALL">All Categories</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Accessories">Accessories</option>
+          </select>
+        </div>
+        <button id="findBtn" name="findBtn" type="button" aria-label="Search">Search</button>
+      </div>
+      <div id="searchStatus" class="muted" style="margin-top:12px;"></div>
+      <div id="searchResults" class="product-grid"></div>
+    </div>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    function renderResults(items) {
+      const container = document.getElementById("searchResults");
+      const status = document.getElementById("searchStatus");
+      container.innerHTML = "";
+      status.textContent = items.length + " product(s) found";
+      items.forEach(p => {
+        const div = document.createElement("div");
+        div.className = "product-card";
+        div.innerHTML = `
+          <h3>${p.name}</h3>
+          <div class="muted">${p.category}</div>
+          <div class="price">$${p.price}</div>
+          <button type="button" class="add-cart-action" data-id="${p.id}">Add to Cart</button>
+        `;
+        div.querySelector("button").addEventListener("click", () => {
+          addToCart(p.id);
+          status.textContent = "Added " + p.name + " to cart.";
+        });
+        container.appendChild(div);
+      });
+    }
+    function runSearch() {
+      const q = document.getElementById("query_box").value.trim().toLowerCase();
+      const cat = document.getElementById("product_category").value;
+      const filtered = SAMPLE_PRODUCTS.filter(p =>
+        (cat === "ALL" || p.category === cat) &&
+        (!q || p.name.toLowerCase().includes(q))
+      );
+      renderResults(filtered);
+    }
+    document.getElementById("findBtn").addEventListener("click", runSearch);
+    renderResults(SAMPLE_PRODUCTS);
+  </script>
+</body>
+</html>
