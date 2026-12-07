@@ -151,6 +151,10 @@ public class AutoHealEngine implements SmartDriver.HealingSupport {
 
         historyService.saveHealingRecord(record);
         currentTestHealingIds.add(recordId);
+        var ctx = com.autoheal.runner.ExecutionContextHolder.get();
+        if (ctx != null) {
+            ctx.currentTestHealingIds().add(recordId);
+        }
         emit("HEALING_DECISION", outcome.decision + " (" + outcome.topScore + "): " + outcome.reason, record);
 
         return healedBy;

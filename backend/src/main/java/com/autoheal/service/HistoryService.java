@@ -2,6 +2,7 @@ package com.autoheal.service;
 
 import com.autoheal.config.AutoHealProperties;
 import com.autoheal.model.HealingRecord;
+import com.autoheal.model.TestRunSummary;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import org.slf4j.Logger;
@@ -100,6 +101,43 @@ public class HistoryService {
 
     public Path getTestHistoryDir() {
         return testHistoryDir;
+    }
+
+    public synchronized void saveTestRun(TestRunSummary summary) {
+        writeJsonAtomically(testHistoryDir.resolve(summary.runId() + ".json"), summary);
+    }
+
+    public synchronized List<TestRunSummary> getAllTestRuns() {
+        if (!Files.exists(testHistoryDir)) {
+            return List.of();
+        }
+        List<TestRunSummary> runs = new ArrayList<>();
+        try (Stream<Path> files = Files.list(testHistoryDir)) {
+            files.filter(p -> p.toString().endsWith(".json")).forEach(p -> {
+                try {
+                    runs.add(MAPPER.readValue(p.toFile(), TestRunSummary.class));
+                } catch (IOException e) {
+                    log.warn("Failed to read test run {}: {}", p, e.getMessage());
+                }
+            });
+        } catch (IOException e) {
+            log.warn("Failed to list test runs: {}", e.getMessage());
+        }
+        runs.sort(Comparator.comparing(TestRunSummary::startedAt).reversed());
+        return runs;
+    }
+
+    public synchronized Optional<TestRunSummary> getTestRun(String runId) {
+        Path file = testHistoryDir.resolve(runId + ".json");
+        if (!Files.exists(file)) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(MAPPER.readValue(file.toFile(), TestRunSummary.class));
+        } catch (IOException e) {
+            log.warn("Failed to read test run {}: {}", runId, e.getMessage());
+            return Optional.empty();
+        }
     }
 
     public static void writeJsonAtomically(Path target, Object value) {

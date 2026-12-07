@@ -1,5 +1,8 @@
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
 <suite name="AutoHeal Full Suite" verbose="1">
+    <listeners>
+        <listener class-name="com.autoheal.runner.AutoHealTestListener"/>
+    </listeners>
     <test name="ShopPortal E2E Tests">
         <classes>
             <class name="com.autoheal.tests.AutoHealEngineUnitTests"/>

@@ -6,7 +6,9 @@ import com.autoheal.engine.DiagnosticsCollector;
 import com.autoheal.engine.ElementProfiler;
 import com.autoheal.engine.SmartDriver;
 import com.autoheal.model.AutoHealSettings;
+import com.autoheal.runner.AutoHealTestListener;
 import com.autoheal.runner.DriverFactory;
+import com.autoheal.runner.ExecutionContextHolder;
 import com.autoheal.runner.SampleAppServer;
 import com.autoheal.service.HistoryService;
 import com.autoheal.service.SettingsService;
@@ -16,10 +18,12 @@ import org.openqa.selenium.WebDriver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testng.ITestResult;
+import org.testng.SkipException;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.AfterSuite;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.BeforeSuite;
+import org.testng.annotations.Listeners;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -52,9 +56,14 @@ public abstract class BaseTest {
 
     @BeforeMethod(alwaysRun = true)
     public void setUp(java.lang.reflect.Method method) {
-        String browser = System.getProperty("browser", "chrome");
-        boolean headless = Boolean.parseBoolean(System.getProperty("headless", "true"));
-        String appVersion = System.getProperty("app.version", "original");
+        ExecutionContextHolder.Context ctx = ExecutionContextHolder.get();
+        if (ctx != null && ctx.stopRequested().get()) {
+            throw new SkipException("Execution stopped cooperatively");
+        }
+
+        String browser = ctx != null ? ctx.browser() : System.getProperty("browser", "chrome");
+        boolean headless = ctx != null ? ctx.headless() : Boolean.parseBoolean(System.getProperty("headless", "true"));
+        String appVersion = ctx != null ? ctx.appVersion() : System.getProperty("app.version", "original");
         String externalBaseUrl = System.getProperty("sample.app.base-url", "");
 
         if (!externalBaseUrl.isBlank()) {
@@ -65,7 +74,20 @@ public abstract class BaseTest {
             this.baseUrl = SERVER.getBaseUrl(appVersion);
         }
 
-        this.healingEnabled = Boolean.parseBoolean(System.getProperty("healing.enabled", "false"));
+        this.healingEnabled = ctx != null ? ctx.healingEnabled() : Boolean.parseBoolean(System.getProperty("healing.enabled", "false"));
+        if (ctx == null) {
+            ctx = ExecutionContextHolder.createDefault(
+                    System.getProperty("autoheal.runId", ""),
+                    "AutoHeal Suite",
+                    appVersion,
+                    browser,
+                    headless,
+                    healingEnabled,
+                    null
+            );
+            ExecutionContextHolder.set(ctx);
+        }
+
         this.driver = DriverFactory.createDriver(browser, headless);
 
         SettingsService settingsService = new SettingsService() {
@@ -90,7 +112,7 @@ public abstract class BaseTest {
                 new ElementProfiler()
         );
         String testName = method.getDeclaringClass().getSimpleName() + "." + method.getName();
-        this.autoHealEngine.setExecutionContext(System.getProperty("autoheal.runId", ""), testName, null);
+        this.autoHealEngine.setExecutionContext(ctx.runId(), testName, ctx.eventSink());
 
         this.smartDriver = new SmartDriver(
                 driver,
