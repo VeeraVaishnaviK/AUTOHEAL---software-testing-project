@@ -20,18 +20,18 @@
       <h1>Product Catalog</h1>
       <div style="display:flex; gap:12px; align-items:flex-end;">
         <div style="flex:2;">
-          <label for="query_box">Search Products</label>
-          <input id="query_box" name="query_box" type="text" placeholder="Search by product name..." aria-label="Search Products" />
+          <label for="search_query_box">Search Products</label>
+          <input id="search_query_box" name="searchInput" class="form-input" type="text" placeholder="Search by product name..." aria-label="Search Products" />
         </div>
         <div style="flex:1;">
           <label for="product_category">Category</label>
-          <select id="product_category" name="product_category" aria-label="Category Filter">
+          <select id="product_category" name="categoryFilter" class="form-select" aria-label="Category Filter">
             <option value="ALL">All Categories</option>
             <option value="Electronics">Electronics</option>
             <option value="Accessories">Accessories</option>
           </select>
         </div>
-        <button id="findBtn" name="findBtn" type="button" aria-label="Search">Search</button>
+        <button id="findBtn" name="searchBtn" class="btn-primary" type="button" aria-label="Search">Search</button>
       </div>
       <div id="searchStatus" class="muted" style="margin-top:12px;"></div>
       <div id="searchResults" class="product-grid"></div>
@@ -51,7 +51,7 @@
           <h3>${p.name}</h3>
           <div class="muted">${p.category}</div>
           <div class="price">$${p.price}</div>
-          <button type="button" class="add-cart-action" data-id="${p.id}">Add to Cart</button>
+          <button type="button" name="addToCart" aria-label="Add to Cart" class="btn-secondary add-cart-action" data-id="${p.id}">Add to Cart</button>
         `;
         div.querySelector("button").addEventListener("click", () => {
           addToCart(p.id);
@@ -61,7 +61,7 @@
       });
     }
     function runSearch() {
-      const q = document.getElementById("query_box").value.trim().toLowerCase();
+      const q = document.getElementById("search_query_box").value.trim().toLowerCase();
       const cat = document.getElementById("product_category").value;
       const filtered = SAMPLE_PRODUCTS.filter(p =>
         (cat === "ALL" || p.category === cat) &&

@@ -30,41 +30,40 @@ public class ElementProfiler {
 
     private static final Logger log = LoggerFactory.getLogger(ElementProfiler.class);
     private static final ObjectMapper MAPPER = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
-    private static final Map<String, ElementProfile> PROFILE_CACHE = new ConcurrentHashMap<>();
-    private static volatile boolean cacheLoaded = false;
+    private static final Map<Path, Map<String, ElementProfile>> FILE_CACHES = new ConcurrentHashMap<>();
 
     private final Path cacheFile;
+    private final Map<String, ElementProfile> profileCache;
 
     public ElementProfiler() {
         this(AutoHealProperties.resolveDirectory("", "data").resolve("dom-snapshots").resolve("element-profiles.json"));
     }
 
     public ElementProfiler(Path cacheFile) {
-        this.cacheFile = cacheFile;
-        loadCacheIfNeeded();
+        this.cacheFile = cacheFile.toAbsolutePath().normalize();
+        this.profileCache = FILE_CACHES.computeIfAbsent(this.cacheFile, this::loadCacheFromFile);
     }
 
     public ElementProfile captureAndCache(WebDriver driver, WebElement element, String logicalName, By locator, IntendedAction action) {
         String[] parsed = parseBy(locator);
         ElementProfile profile = extractFromWebElement(driver, element, logicalName, parsed[0], parsed[1], action);
         if (logicalName != null && !logicalName.isBlank()) {
-            PROFILE_CACHE.put(logicalName, profile);
+            profileCache.put(logicalName, profile);
             persistCache();
         }
         return profile;
     }
 
     public ElementProfile getOrFallback(String logicalName, By locator, IntendedAction action) {
-        loadCacheIfNeeded();
-        if (logicalName != null && PROFILE_CACHE.containsKey(logicalName)) {
-            return PROFILE_CACHE.get(logicalName).withIntendedAction(action);
+        if (logicalName != null && profileCache.containsKey(logicalName)) {
+            return profileCache.get(logicalName).withIntendedAction(action);
         }
         return fromLocatorFallback(logicalName, locator, action);
     }
 
     public void cacheProfile(ElementProfile profile) {
         if (profile != null && profile.logicalName() != null) {
-            PROFILE_CACHE.put(profile.logicalName(), profile);
+            profileCache.put(profile.logicalName(), profile);
             persistCache();
         }
     }
@@ -228,24 +227,24 @@ public class ElementProfiler {
         return new String[]{"unknown", raw};
     }
 
-    private synchronized void loadCacheIfNeeded() {
-        if (cacheLoaded) return;
-        cacheLoaded = true;
+    private Map<String, ElementProfile> loadCacheFromFile(Path file) {
+        Map<String, ElementProfile> map = new ConcurrentHashMap<>();
         try {
-            if (Files.exists(cacheFile)) {
-                Map<String, ElementProfile> loaded = MAPPER.readValue(cacheFile.toFile(), new TypeReference<>() {});
-                PROFILE_CACHE.putAll(loaded);
+            if (Files.exists(file)) {
+                Map<String, ElementProfile> loaded = MAPPER.readValue(file.toFile(), new TypeReference<>() {});
+                map.putAll(loaded);
             }
         } catch (Exception e) {
-            log.warn("Could not load element profile cache from {}: {}", cacheFile, e.getMessage());
+            log.warn("Could not load element profile cache from {}: {}", file, e.getMessage());
         }
+        return map;
     }
 
     private synchronized void persistCache() {
         try {
             Files.createDirectories(cacheFile.getParent());
             Path temp = cacheFile.resolveSibling(cacheFile.getFileName() + ".tmp");
-            MAPPER.writeValue(temp.toFile(), PROFILE_CACHE);
+            MAPPER.writeValue(temp.toFile(), profileCache);
             try {
                 Files.move(temp, cacheFile, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             } catch (Exception atomicEx) {

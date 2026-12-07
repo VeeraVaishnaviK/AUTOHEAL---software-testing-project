@@ -2,6 +2,7 @@
 <suite name="AutoHeal Full Suite" verbose="1">
     <test name="ShopPortal E2E Tests">
         <classes>
+            <class name="com.autoheal.tests.AutoHealEngineUnitTests"/>
             <class name="com.autoheal.tests.LoginTests"/>
             <class name="com.autoheal.tests.RegistrationTests"/>
             <class name="com.autoheal.tests.SearchTests"/>

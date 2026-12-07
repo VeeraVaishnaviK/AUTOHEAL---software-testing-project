@@ -1,9 +1,15 @@
 package com.autoheal.tests;
 
 import com.autoheal.config.AutoHealProperties;
+import com.autoheal.engine.AutoHealEngine;
+import com.autoheal.engine.DiagnosticsCollector;
+import com.autoheal.engine.ElementProfiler;
 import com.autoheal.engine.SmartDriver;
+import com.autoheal.model.AutoHealSettings;
 import com.autoheal.runner.DriverFactory;
 import com.autoheal.runner.SampleAppServer;
+import com.autoheal.service.HistoryService;
+import com.autoheal.service.SettingsService;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
@@ -27,6 +33,7 @@ public abstract class BaseTest {
 
     protected WebDriver driver;
     protected SmartDriver smartDriver;
+    protected AutoHealEngine autoHealEngine;
     protected String baseUrl;
     protected boolean healingEnabled;
 
@@ -44,7 +51,7 @@ public abstract class BaseTest {
     }
 
     @BeforeMethod(alwaysRun = true)
-    public void setUp() {
+    public void setUp(java.lang.reflect.Method method) {
         String browser = System.getProperty("browser", "chrome");
         boolean headless = Boolean.parseBoolean(System.getProperty("headless", "true"));
         String appVersion = System.getProperty("app.version", "original");
@@ -60,7 +67,38 @@ public abstract class BaseTest {
 
         this.healingEnabled = Boolean.parseBoolean(System.getProperty("healing.enabled", "false"));
         this.driver = DriverFactory.createDriver(browser, headless);
-        this.smartDriver = new SmartDriver(driver, healingEnabled);
+
+        SettingsService settingsService = new SettingsService() {
+            @Override
+            public synchronized AutoHealSettings getSettings() {
+                AutoHealSettings base = super.getSettings();
+                return new AutoHealSettings(
+                        healingEnabled, base.autoHealThreshold(), base.manualApprovalThreshold(),
+                        base.ambiguityMargin(), base.maxRetries(), base.manualApprovalEnabled(),
+                        base.browser(), base.headless(), base.weights()
+                );
+            }
+        };
+        this.autoHealEngine = new AutoHealEngine(
+                new com.autoheal.engine.DOMAnalyzer(),
+                new com.autoheal.engine.SimilarityCalculator(),
+                new com.autoheal.engine.LocatorGenerator(),
+                new com.autoheal.engine.HealingValidator(),
+                new com.autoheal.engine.RetryHandler(),
+                settingsService,
+                new HistoryService(),
+                new ElementProfiler()
+        );
+        String testName = method.getDeclaringClass().getSimpleName() + "." + method.getName();
+        this.autoHealEngine.setExecutionContext(System.getProperty("autoheal.runId", ""), testName, null);
+
+        this.smartDriver = new SmartDriver(
+                driver,
+                new ElementProfiler(),
+                new DiagnosticsCollector(),
+                healingEnabled,
+                autoHealEngine
+        );
         log.info("Started WebDriver ({}, headless={}, healing={}) targeting {}", browser, headless, healingEnabled, baseUrl);
     }
 
