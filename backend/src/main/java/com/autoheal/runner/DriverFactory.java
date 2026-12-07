@@ -39,11 +39,19 @@ public final class DriverFactory {
                 driver = new EdgeDriver(options);
             }
             default -> {
+                String chromeDriverPath = System.getenv("CHROMEDRIVER_PATH");
+                if (chromeDriverPath != null && !chromeDriverPath.isBlank()) {
+                    System.setProperty("webdriver.chrome.driver", chromeDriverPath);
+                }
                 ChromeOptions options = new ChromeOptions();
+                String chromeBin = System.getenv("CHROME_BIN");
+                if (chromeBin != null && !chromeBin.isBlank()) {
+                    options.setBinary(chromeBin);
+                }
                 if (headless) {
                     options.addArguments("--headless=new");
                 }
-                options.addArguments("--no-sandbox", "--disable-dev-shm-usage", "--window-size=1440,900");
+                options.addArguments("--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--window-size=1440,900");
                 driver = new ChromeDriver(options);
             }
         }

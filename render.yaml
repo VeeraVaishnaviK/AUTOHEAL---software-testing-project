@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: autoheal
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/dashboard
+    envVars:
+      - key: AUTOHEAL_DATA_DIR
+        value: /app/data
+      - key: AUTOHEAL_SAMPLE_APP_DIR
+        value: /app/sample-app
+      - key: CHROME_BIN
+        value: /usr/bin/chromium
+      - key: CHROMEDRIVER_PATH
+        value: /usr/bin/chromedriver
