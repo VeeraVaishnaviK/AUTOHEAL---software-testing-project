@@ -1,12 +1,16 @@
-package com.autoheal.tests;
+package com.autoheal.suites;
 
 import com.autoheal.config.AutoHealProperties;
 import com.autoheal.engine.AutoHealEngine;
+import com.autoheal.engine.DOMAnalyzer;
 import com.autoheal.engine.DiagnosticsCollector;
 import com.autoheal.engine.ElementProfiler;
+import com.autoheal.engine.HealingValidator;
+import com.autoheal.engine.LocatorGenerator;
+import com.autoheal.engine.RetryHandler;
+import com.autoheal.engine.SimilarityCalculator;
 import com.autoheal.engine.SmartDriver;
 import com.autoheal.model.AutoHealSettings;
-import com.autoheal.runner.AutoHealTestListener;
 import com.autoheal.runner.DriverFactory;
 import com.autoheal.runner.ExecutionContextHolder;
 import com.autoheal.runner.SampleAppServer;
@@ -23,9 +27,9 @@ import org.testng.annotations.AfterMethod;
 import org.testng.annotations.AfterSuite;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.BeforeSuite;
-import org.testng.annotations.Listeners;
 
 import java.io.IOException;
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -43,19 +47,25 @@ public abstract class BaseTest {
 
     @BeforeSuite(alwaysRun = true)
     public void startSampleAppServer() throws IOException {
+        ExecutionContextHolder.Context ctx = ExecutionContextHolder.get();
         String externalBaseUrl = System.getProperty("sample.app.base-url", "");
-        if (externalBaseUrl.isBlank()) {
+        if (ctx == null && externalBaseUrl.isBlank()) {
+            SERVER.startIfNeeded();
+        } else if (ctx != null && externalBaseUrl.isBlank()) {
             SERVER.startIfNeeded();
         }
     }
 
     @AfterSuite(alwaysRun = true)
     public void stopSampleAppServer() {
-        SERVER.stop();
+        // Keep server running if started by Spring Boot, or stop on standalone suite finish
+        if (ExecutionContextHolder.get() == null) {
+            SERVER.stop();
+        }
     }
 
     @BeforeMethod(alwaysRun = true)
-    public void setUp(java.lang.reflect.Method method) {
+    public void setUp(Method method) {
         ExecutionContextHolder.Context ctx = ExecutionContextHolder.get();
         if (ctx != null && ctx.stopRequested().get()) {
             throw new SkipException("Execution stopped cooperatively");
@@ -74,7 +84,10 @@ public abstract class BaseTest {
             this.baseUrl = SERVER.getBaseUrl(appVersion);
         }
 
-        this.healingEnabled = ctx != null ? ctx.healingEnabled() : Boolean.parseBoolean(System.getProperty("healing.enabled", "false"));
+        this.healingEnabled = ctx != null
+                ? ctx.healingEnabled()
+                : Boolean.parseBoolean(System.getProperty("healing.enabled", "false"));
+
         if (ctx == null) {
             ctx = ExecutionContextHolder.createDefault(
                     System.getProperty("autoheal.runId", ""),
@@ -102,11 +115,11 @@ public abstract class BaseTest {
             }
         };
         this.autoHealEngine = new AutoHealEngine(
-                new com.autoheal.engine.DOMAnalyzer(),
-                new com.autoheal.engine.SimilarityCalculator(),
-                new com.autoheal.engine.LocatorGenerator(),
-                new com.autoheal.engine.HealingValidator(),
-                new com.autoheal.engine.RetryHandler(),
+                new DOMAnalyzer(),
+                new SimilarityCalculator(),
+                new LocatorGenerator(),
+                new HealingValidator(),
+                new RetryHandler(),
                 settingsService,
                 new HistoryService(),
                 new ElementProfiler()
@@ -128,7 +141,11 @@ public abstract class BaseTest {
     public void tearDown(ITestResult result) {
         try {
             if (result.getStatus() == ITestResult.FAILURE && driver != null) {
-                captureFailureScreenshot(result.getMethod().getMethodName());
+                Path p = captureFailureScreenshot(result.getMethod().getMethodName());
+                ExecutionContextHolder.Context ctx = ExecutionContextHolder.get();
+                if (p != null && ctx != null) {
+                    ctx.currentTestScreenshots().add(p.getFileName().toString());
+                }
             }
         } finally {
             if (driver != null) {

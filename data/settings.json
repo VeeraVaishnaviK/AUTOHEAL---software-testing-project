@@ -1,0 +1,20 @@
+{
+  "healingEnabled" : true,
+  "autoHealThreshold" : 85,
+  "manualApprovalThreshold" : 70,
+  "ambiguityMargin" : 5,
+  "maxRetries" : 1,
+  "manualApprovalEnabled" : true,
+  "browser" : "chrome",
+  "headless" : true,
+  "weights" : {
+    "id" : 20,
+    "name" : 15,
+    "tag" : 10,
+    "classList" : 10,
+    "placeholder" : 15,
+    "text" : 15,
+    "ariaLabel" : 10,
+    "inputType" : 5
+  }
+}

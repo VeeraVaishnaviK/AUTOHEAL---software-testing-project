@@ -1,4 +1,4 @@
-package com.autoheal.tests;
+package com.autoheal.suites;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.support.ui.ExpectedConditions;

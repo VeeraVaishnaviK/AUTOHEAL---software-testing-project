@@ -6,10 +6,11 @@
     <test name="ShopPortal E2E Tests">
         <classes>
             <class name="com.autoheal.tests.AutoHealEngineUnitTests"/>
-            <class name="com.autoheal.tests.LoginTests"/>
-            <class name="com.autoheal.tests.RegistrationTests"/>
-            <class name="com.autoheal.tests.SearchTests"/>
-            <class name="com.autoheal.tests.CheckoutTests"/>
+            <class name="com.autoheal.tests.ApiIntegrationTests"/>
+            <class name="com.autoheal.suites.LoginTests"/>
+            <class name="com.autoheal.suites.RegistrationTests"/>
+            <class name="com.autoheal.suites.SearchTests"/>
+            <class name="com.autoheal.suites.CheckoutTests"/>
         </classes>
     </test>
 </suite>
